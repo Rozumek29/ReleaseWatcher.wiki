@@ -11,7 +11,7 @@ This page is a short orientation.
 
 ## Requirements
 
-- [Bun](https://bun.sh) 1.4.4+
+- [Bun](https://bun.sh) 1.5+
 - Node.js 26 (the Angular CLI runs on Node; Bun is its package manager)
 
 ## Run it
@@ -31,24 +31,31 @@ The Angular dev server proxies `/api` to :8080.
 | `bun run dev` | API in watch mode + Angular dev server |
 | `bun run build` | production UI build into `public/` |
 | `bun run serve` | start the app without touching the UI build |
-| `bun run test` | server tests (`bun test`) + UI tests (Vitest) – use this, not plain `bun test` |
-| `bun run typecheck` | type-check the server (TypeScript 7) |
-| `bun run build:executable` | single-file executable (server + UI) into `dist/` |
-| `bun run package` | release artifacts in `release/` |
-| `bun run deploy` | build and install/update in a Proxmox LXC |
+| `bun run test` | server tests (`bun test --parallel`) + UI tests (Vitest) – use this, not plain `bun test` |
+| `bun run test:aot` | the server tests compiled ahead of time, like the executable |
+| `bun run typecheck` | type-check the server and the UI with `bun check` |
+| `bun run lint` | `bun lint` with type-aware rules (configured in `bunfig.toml`, no warnings allowed) |
+| `bun run format` | format the code with `bun fmt` (`format:check` only checks) |
+| `bun run build:executable` | single-file executable (server + UI) into `dist/`, compiled ahead of time for this platform |
+| `bun run check:executable` | start that executable and check the API and the embedded UI |
+| `bun run package` | the release folder for Bun in `release/` |
+| `bun run deploy` | install/update a release (or `--build`: your checkout) in a Proxmox LXC |
 
 Before a pull request run the same checks as CI:
 
 ```bash
-bun run typecheck && bun run test && bun run build
+bun run typecheck && bun run lint && bun run format:check && bun run test && bun run test:aot && bun run build \
+  && bun run build:executable && bun run check:executable
 ```
 
 ## Tech stack
 
-- **Server:** Bun 1.4 (`Bun.serve`, `bun:sqlite`, TypeScript run natively, no build step). The only runtime dependencies
-  are `@simplewebauthn/server` (passkeys), `jose` (OpenID Connect ID tokens) and `nodemailer` (e-mail over SMTP).
+- **Server:** Bun 1.5 (`Bun.serve`, `bun:sqlite`, TypeScript run natively, no build step). The only runtime dependencies
+  are `@simplewebauthn/server` (passkeys), `jose` (OpenID Connect ID tokens), `nodemailer` (e-mail over SMTP) and
+  `zod` (request validation). Releases ship it compiled ahead of time to machine code (`bun compile --trim`).
 - **UI:** Angular 22 – standalone components, signals, zoneless, no component library.
 - **Storage:** SQLite with append-only migrations (`PRAGMA user_version`).
+- **Tooling:** Bun's own type checker (`bun check`), linter (`bun lint`) and formatter (`bun fmt`, Prettier-compatible).
 
 ## Layout
 
@@ -71,7 +78,7 @@ src/
 test/                bun:test tests (fakes in test/helpers.ts – never real network)
 web/                 Angular UI (builds into public/)
 deploy/              systemd unit + install/uninstall scripts (embedded for --install)
-scripts/             build-executable, package, deploy-lxc
+scripts/             build-executable, check-executable, package, deploy-lxc
 ```
 
 ## Principles
@@ -100,7 +107,9 @@ git tag v1.2.3 && git push origin v1.2.3      # stable
 git tag beta-1.2.3 && git push origin beta-1.2.3  # pre-release
 ```
 
-Push only the tag – a release created by hand on github.com has no files and makes the workflow fail.
+Push only the tag – a release created by hand on github.com has no files and makes the workflow fail. The executables
+are compiled on an x64 and an arm64 runner (ahead-of-time compilation only builds for the platform it runs on); the
+Docker images contain the same files.
 
 ## This wiki
 

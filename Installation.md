@@ -1,14 +1,14 @@
 # Installation
 
-ReleaseWatcher is a single self-contained executable (Bun runtime + UI embedded) or a Docker image. It stores
-everything in one SQLite file plus a few files next to it. Pick one method:
+ReleaseWatcher is a single self-contained executable (Bun runtime + UI embedded, compiled ahead of time to machine
+code) or a Docker image. It stores everything in one SQLite file plus a few files next to it. Pick one method:
 
 | Method | Best for | Needs |
 | --- | --- | --- |
 | [Docker](#docker) | any Docker host, NAS | Docker |
 | [Proxmox LXC – `bun run deploy`](#proxmox-lxc-one-command) | a dedicated LXC, installed from your computer | Bun + SSH access to the node |
 | [Native – `releasewatcher --install`](#native-install-systemd) | any Linux x64 / arm64 machine with systemd | nothing – one executable |
-| [From source](#from-source) | trying it out, development | Bun 1.4.4+, Node.js 26 |
+| [From source](#from-source) | trying it out, development | Bun 1.5+, Node.js 26 |
 
 A Debian/Ubuntu LXC with **1 CPU, 512 MB RAM and 2 GB disk** is plenty.
 
@@ -74,7 +74,9 @@ volumes:
   (used to reach Proxmox nodes and servers).
 - Everything that must survive an update lives in `/data`: `releasewatcher.db*`, `encryption.key`, `known_hosts`,
   `setup-code` (and `releasewatcher.log` if you enable `LOG_FILE`).
-- The repository's own `docker-compose.yml` builds the image from source (`docker compose up -d --build`).
+- The repository's own `docker-compose.yml` builds the image from source (`docker compose up -d --build`). The
+  executable is compiled for the platform the build runs on – build an arm64 image on an arm64 machine (another
+  platform works under emulation, but slowly).
 - If the package is private, log in first: `docker login ghcr.io` with a GitHub token that has `read:packages`.
 
 To also watch the Docker containers of the same host, add a socket proxy – see [[Docker containers]].
@@ -90,10 +92,14 @@ bun install
 bun run deploy -- --ct 251            # first install and every later update
 ```
 
-It builds the executable, uploads it through the node (`pct push`) and runs `deploy/install.sh` inside the container:
-system user, directories, systemd service and `/etc/releasewatcher/releasewatcher.env`. The first install prints the
-**setup code**. Running it again updates the app (the previous executable is kept as `releasewatcher.previous`);
-configuration, account and data stay.
+It downloads the executable of the latest release from GitHub, uploads it through the node (`pct push`) and runs
+`deploy/install.sh` inside the container: system user, directories, systemd service and
+`/etc/releasewatcher/releasewatcher.env`. The first install prints the **setup code**. Running it again updates the app
+(the previous executable is kept as `releasewatcher.previous`); configuration, account and data stay.
+
+To install your own changes instead, `--build` compiles the checkout. The executable is compiled ahead of time, which
+only works for the platform it runs on – so `--build` needs Linux with the node's architecture (x64, or arm64 with
+`--arm64`); on Windows or macOS install a release.
 
 | Option | Description |
 | --- | --- |
@@ -102,8 +108,11 @@ configuration, account and data stay.
 | `--identity <key file>` | SSH key for the node; default: your normal ssh setup (`~/.ssh`, agent, `~/.ssh/config`). On Windows the system OpenSSH client is used, so keys in the Windows ssh-agent work |
 | `--db` | also copy your local database when the container has none yet |
 | `--force-db` | replace an existing database in the container |
-| `--baseline` | build for older x64 CPUs without AVX2 |
-| `--arm64` | build for a 64-bit ARM node |
+| `--release <tag>` | install this release (e.g. `v1.9.0`) instead of the latest one |
+| `--build` | compile this checkout instead of installing a release (Linux with the node's architecture) |
+| `--skip-build` | install `dist/releasewatcher-linux-x64` (or `-linux-x64-baseline` / `-linux-arm64`) from an earlier `--build` |
+| `--baseline` | the executable for older x64 CPUs without AVX2 |
+| `--arm64` | the executable for a 64-bit ARM node |
 
 ## Native install (systemd)
 

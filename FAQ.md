@@ -69,7 +69,8 @@ On a 64-bit OS, yes (`linux/arm64` image or the `linux-arm64` release). 32-bit A
 
 ### How much does it need?
 
-1 CPU, 512 MB RAM, 2 GB disk is plenty. The executable is about 110 MB unpacked (mostly the Bun runtime).
+1 CPU, 512 MB RAM, 2 GB disk is plenty. The executable is about 95 MB unpacked (mostly the Bun runtime); compiled ahead
+of time, an idle instance uses a few tens of MB of memory.
 
 ### Can I change the colours?
 

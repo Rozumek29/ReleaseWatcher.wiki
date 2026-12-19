@@ -82,10 +82,12 @@ From your clone of the repository:
 ```bash
 git pull
 bun install
-bun run deploy -- --ct 251
+bun run deploy -- --ct 251                    # the latest release
+bun run deploy -- --ct 251 --release v1.9.0   # a given one
 ```
 
-Same result as `--install`: the previous executable is kept as `releasewatcher.previous`.
+Same result as `--install`: the previous executable is kept as `releasewatcher.previous`. `--build` installs your
+checkout instead (on Linux with the node's architecture) – see [Installation](Installation#proxmox-lxc-one-command).
 
 ## Update ReleaseWatcher from the Machines page
 
