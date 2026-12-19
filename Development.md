@@ -11,8 +11,8 @@ This page is a short orientation.
 
 ## Requirements
 
-- [Bun](https://bun.sh) 1.5+
-- Node.js 26 (the Angular CLI runs on Node; Bun is its package manager)
+- [Bun](https://bun.sh) 1.5+ – nothing else: the Angular CLI (build, dev server, Vitest) runs on Bun too
+  (`web/bunfig.toml`), so Node.js is not needed
 
 ## Run it
 

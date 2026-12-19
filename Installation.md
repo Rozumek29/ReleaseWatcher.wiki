@@ -8,7 +8,7 @@ code) or a Docker image. It stores everything in one SQLite file plus a few file
 | [Docker](#docker) | any Docker host, NAS | Docker |
 | [Proxmox LXC – `bun run deploy`](#proxmox-lxc-one-command) | a dedicated LXC, installed from your computer | Bun + SSH access to the node |
 | [Native – `releasewatcher --install`](#native-install-systemd) | any Linux x64 / arm64 machine with systemd | nothing – one executable |
-| [From source](#from-source) | trying it out, development | Bun 1.5+, Node.js 26 |
+| [From source](#from-source) | trying it out, development | Bun 1.5+ |
 
 A Debian/Ubuntu LXC with **1 CPU, 512 MB RAM and 2 GB disk** is plenty.
 
