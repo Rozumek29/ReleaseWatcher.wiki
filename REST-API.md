@@ -115,7 +115,7 @@ A repository on a Gitea/Forgejo or GitLab host without its own `accessToken` is 
 | `POST` | `/api/proxmox/test` | Connect to a node, returns `pveversion`. `/api/proxmox/*`, `POST /api/targets/node` and `add-all` take `?hostId=` (default: first node) |
 | `GET` | `/api/proxmox/guests` | Guests on the node (`pct list` + `qm list`) with `kind` (`lxc`/`vm`) and `added` |
 | `GET` | `/api/proxmox/storages` | Storages of a node (`?hostId=`) that accept backups |
-| `GET` | `/api/targets` | Watched machines (`kind`: `lxc`, `vm`, `node`, `server`) with `hostId`, `capabilities`, apps, pending updates (`packageUpdates` – system packages of any package manager), `packageManager` (`apt`, `dnf`, `yum`, `zypper`, `apk`, `pacman` or `null` before the first check), `appStores` (`[{ "store": "flatpak" | "snap", "label", "packages" }]` – only installed stores), `restartReasons`, `os`, `isBusy`, `activeRunId` |
+| `GET` | `/api/targets` | Watched machines (`kind`: `lxc`, `vm`, `node`, `server`) with `hostId`, `capabilities`, apps, pending updates (`packageUpdates` – system packages of any package manager; `automaticSince` is set on those unattended-upgrades will install: when that version was first seen pending), `packageManager` (`apt`, `dnf`, `yum`, `zypper`, `apk`, `pacman` or `null` before the first check), `appStores` (`[{ "store": "flatpak" | "snap", "label", "packages" }]` – only installed stores), `restartReasons`, `os`, `isBusy`, `activeRunId` |
 | `POST` | `/api/targets` | `{ "vmid": 101, "name"?, "hostId"? }` – add a container/VM and start a check |
 | `POST` | `/api/targets/node` | Add the Proxmox node itself (`409` when already added) |
 | `POST` | `/api/targets/add-all` | Add every container not added yet (VMs one by one) |

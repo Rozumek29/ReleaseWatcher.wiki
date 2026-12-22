@@ -91,6 +91,14 @@ Images that were already *New image* before the update to this version are not r
 
 Limits per check: at most 5 new releases and 5 new vulnerabilities per repository.
 
+### Packages unattended-upgrades installs
+
+On Debian and Ubuntu machines where `unattended-upgrades` is installed and switched on, the check asks it which pending
+packages it will install by itself. They are listed on the machine with an *automatic* badge and still count as available
+updates, but they are not reported right away – only when they are still pending after **3 days** (the automatic update
+failed or is held back). A newer version of the package starts a new 3-day period. When unattended-upgrades cannot be
+asked, every package is reported.
+
 ## One summary per check (digest)
 
 **Send one summary per check** (`NOTIFICATION_DIGEST=true`) collects everything one run finds and sends **one message
